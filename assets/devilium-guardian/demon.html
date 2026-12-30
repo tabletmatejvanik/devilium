@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>demon://demon — Hodný démon</title>
+<link rel="stylesheet" href="demon.css" />
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <img src="icon.png" alt="Devilium" />
+      <div class="brand-title">DEMON://<span>DEMON</span></div>
+      <div class="pill"><span class="dot"></span> HODNÝ DÉMON • GUARDIAN</div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnTestBurn">🔥 Otestovat plamenomet</button>
+      <button class="btn" id="btnCavehouse">🔐 Cavehouse</button>
+      <button class="btn" id="btnHidden">🕳 Hidden</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero glass">
+      <div class="hero-art">
+        <svg viewBox="0 0 260 220" width="150" height="128" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="98" cy="24" rx="28" ry="7" fill="none" stroke="#ffd84d" stroke-width="4"/>
+          <path d="M72 86 C36 105, 16 146, 12 184 L54 170 L64 196 L96 172 Z" fill="#8f0000" stroke="#ff3333" stroke-width="2"/>
+          <path d="M68 88 Q98 72 128 92 L124 170 Q96 180 68 168 Z" fill="#180000" stroke="#df1a1a" stroke-width="2.5"/>
+          <path d="M70 68 Q68 38 98 36 Q128 38 128 68 Q126 90 98 92 Q72 90 70 68 Z" fill="#180000" stroke="#ff2a2a" stroke-width="2.5"/>
+          <path d="M74 44 Q58 20 76 16 Q80 30 86 38 Z" fill="#af0000" stroke="#ff5555" stroke-width="1.5"/>
+          <path d="M122 44 Q138 20 120 16 Q116 30 110 38 Z" fill="#af0000" stroke="#ff5555" stroke-width="1.5"/>
+          <ellipse cx="90" cy="64" rx="7" ry="4" fill="#ffdd33"/>
+          <ellipse cx="114" cy="64" rx="7" ry="4" fill="#ffdd33"/>
+          <path d="M88 78 Q102 88 118 76" fill="none" stroke="#ff6644" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="98" y="114" width="118" height="22" rx="6" fill="#6e0d0d" stroke="#ff6633" stroke-width="2"/>
+          <rect x="208" y="109" width="22" height="32" rx="4" fill="#2a0808" stroke="#ffaa00" stroke-width="2"/>
+          <ellipse cx="238" cy="125" rx="12" ry="8" fill="#ffaa00"/>
+          <ellipse cx="242" cy="125" rx="6" ry="4" fill="#ffffff"/>
+        </svg>
+      </div>
+      <div class="hero-copy">
+        <h1>Hodný <span>démon</span> tě hlídá</h1>
+        <p>Nastav si denní limity pro weby. Jakmile dojde čas, vyběhne zboku s plamenometem a kartu rovnou spálí na popel.</p>
+        <div class="stats">
+          <div class="stat"><strong id="statSites">0</strong><span>Hlídané weby</span></div>
+          <div class="stat"><strong id="statUsed">0m</strong><span>Dnes celkem</span></div>
+          <div class="stat"><strong id="statBurns">0</strong><span>Spáleno karet</span></div>
+          <div class="stat"><strong>ON</strong><span>Stav strážce</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass pad">
+      <h2>Přidat nový limit</h2>
+      <form class="add-form" id="addForm">
+        <input class="input" id="domainInput" placeholder="např. youtube.com nebo tiktok.com" required />
+        <input class="input" id="minutesInput" type="number" min="1" max="1440" value="30" required />
+        <span class="unit">min / den</span>
+        <button class="btn btn-primary" type="submit">+ Přidat limit</button>
+      </form>
+      <div class="presets">
+        <span>Rychle přidat:</span>
+        <button class="chip" data-d="youtube.com" data-m="30">youtube.com · 30m</button>
+        <button class="chip" data-d="instagram.com" data-m="15">instagram.com · 15m</button>
+        <button class="chip" data-d="tiktok.com" data-m="15">tiktok.com · 15m</button>
+        <button class="chip" data-d="reddit.com" data-m="20">reddit.com · 20m</button>
+        <button class="chip" data-d="x.com" data-m="15">x.com · 15m</button>
+        <button class="chip" data-d="twitch.tv" data-m="45">twitch.tv · 45m</button>
+      </div>
+    </section>
+
+    <section class="glass pad">
+      <div class="sec-head">
+        <h2>Aktivní limity pro dnešek</h2>
+        <button class="btn btn-sm" id="btnResetAll">Resetovat dnešní čas</button>
+      </div>
+      <div class="rules" id="rulesList"></div>
+    </section>
+
+    <section class="glass pad settings-row">
+      <label class="toggle">
+        <input type="checkbox" id="optSound" checked />
+        <span>🔊 Zvuk plamenometu (syntetizovaný WebAudio žár)</span>
+      </label>
+      <label class="toggle">
+        <input type="checkbox" id="optAutoClose" />
+        <span>💀 Automaticky zavřít kartu hned po dohoření animace</span>
+      </label>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="quoteText">Dirty flash. Dirty life.</span>
+    <span>demon://demon • běží 100% lokálně v Devilium</span>
+  </footer>
+</div>
+
+<script src="flamethrower.js"></script>
+<script src="demon.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+/* Copyright (c) 2019 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* This is a replacement for:
+ * chromium/ui/webui/resources/css/text_defaults_md.css
+ * An alternative approach would be to patch that file
+ * to import this file, which could mark as !important
+ * anything to take precedence.
+ */
+
+@import url(//resources/brave/fonts/poppins.css);
+@import url(//resources/brave/fonts/inter.css);
+
+html {
+  /* TODO(dbeam): remove this soon. Prefer dir= in HTML. */
+  direction: $i18n{textdirection};
+}
+
+body {
+  font-family: $i18nRaw{fontfamily};
+  font-size: 81.25%;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: Poppins, $i18nRaw{fontfamily};
+}
+
+/* === DEVILIUM global WebUI #000000 + #AF0000 True Glass === */
+html, body {
+  background-color: #000000 !important;
+  color: #f8eeee !important;
+  --cr-primary-text-color: #f8eeee !important;
+  --cr-secondary-text-color: #c89e9e !important;
+  --cr-card-background-color: rgba(14, 0, 0, 0.72) !important;
+  --cr-card-shadow-color: rgba(175, 0, 0, 0.25) !important;
+  --cr-focused-outline-color: #AF0000 !important;
+  --cr-link-color: #e01a1a !important;
+  --cr-separator-color: rgba(175, 0, 0, 0.45) !important;
+  --cr-hover-background-color: rgba(175, 0, 0, 0.16) !important;
+  --cr-active-background-color: rgba(175, 0, 0, 0.28) !important;
+  --google-blue-300: #e01a1a !important;
+  --google-blue-500: #AF0000 !important;
+  --google-blue-600: #AF0000 !important;
+  --google-grey-900: #000000 !important;
+  --md-background-color: #000000 !important;
+  --md-toolbar-color: #000000 !important;
+  --leo-color-page-background: #000000 !important;
+  --leo-color-container-background: rgba(14, 0, 0, 0.72) !important;
+  --leo-color-container-highlight: rgba(175, 0, 0, 0.22) !important;
+  --leo-color-container-interactive: rgba(175, 0, 0, 0.24) !important;
+  --leo-color-button-background: #AF0000 !important;
+  --leo-color-button-background-hover: #d41414 !important;
+  --leo-color-text-interactive: #ff4545 !important;
+  --leo-color-divider-subtle: rgba(175, 0, 0, 0.35) !important;
+  --leo-color-divider-strong: rgba(175, 0, 0, 0.65) !important;
+  --leo-color-icon-interactive: #AF0000 !important;
+}

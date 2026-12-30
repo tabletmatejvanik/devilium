@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>demon://hidden — Stealth Mode</title>
+<style>
+  :root {
+    --blk: #000000;
+    --acc: #af0000;
+    --acc-hi: #df1a1a;
+    --acc-glow: rgba(175, 0, 0, 0.58);
+    --txt: #f8eeee;
+    --muted: #c89e9e;
+    --dim: #7c4f4f;
+    --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--blk); color: var(--txt);
+    font-family: var(--sans); overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Deep OLED background + wallpaper + animated crimson grid */
+  .bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(circle at var(--mx, 50%) var(--my, 42%), rgba(175, 0, 0, 0.24), transparent 38%),
+      radial-gradient(circle at 50% 100%, rgba(175, 0, 0, 0.16), transparent 48%),
+      linear-gradient(180deg, rgba(0, 0, 0, 0.84), rgba(0, 0, 0, 0.94)),
+      url("./devilium_wallpaper.jpg") center/cover no-repeat;
+    transition: background 0.12s linear;
+  }
+  .grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(175, 0, 0, 0.065) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(175, 0, 0, 0.065) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(circle at 50% 45%, black 18%, transparent 78%);
+  }
+  .scanline {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  }
+
+  .wrap {
+    position: relative; z-index: 1;
+    height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 24px;
+  }
+
+  /* Floating status strip */
+  .status-strip {
+    position: fixed; top: 18px; left: 22px; right: 22px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; z-index: 2;
+  }
+  .chip-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 12px; border-radius: 999px;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.12em;
+    background: rgba(12, 0, 0, 0.78);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(175, 0, 0, 0.45);
+    color: var(--txt);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+    text-decoration: none;
+    transition: all 0.16s ease;
+  }
+  a.pill:hover {
+    background: rgba(42, 0, 0, 0.9); border-color: #ff3333;
+    box-shadow: 0 0 18px rgba(175, 0, 0, 0.48);
+  }
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--acc-hi); box-shadow: 0 0 10px var(--acc-hi);
+    animation: pulse 1.9s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.75); }
+  }
+
+  /* Center stealth card */
+  .core {
+    width: min(760px, 94vw);
+    display: flex; flex-direction: column; align-items: center;
+    gap: 22px;
+  }
+
+  .emblem {
+    position: relative; width: 106px; height: 106px;
+    display: grid; place-items: center;
+  }
+  .ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 2px solid transparent;
+    border-top-color: #ff3333; border-right-color: var(--acc);
+    animation: spin 4.2s linear infinite;
+    box-shadow: 0 0 28px rgba(175, 0, 0, 0.32);
+  }
+  .ring.r2 {
+    inset: -9px;
+    border-top-color: transparent; border-right-color: transparent;
+    border-bottom-color: rgba(255, 51, 51, 0.65); border-left-color: rgba(175, 0, 0, 0.5);
+    animation: spinRev 7.5s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes spinRev { to { transform: rotate(-360deg); } }
+
+  .emblem img {
+    width: 76px; height: 76px; border-radius: 22px;
+    border: 1.5px solid var(--acc);
+    box-shadow: 0 0 34px rgba(175, 0, 0, 0.65);
+  }
+
+  .headline { text-align: center; }
+  .headline h1 {
+    margin: 0; font-size: clamp(28px, 4.4vw, 44px);
+    font-weight: 900; letter-spacing: 0.16em;
+    color: #fff;
+    text-shadow: 0 0 28px rgba(175, 0, 0, 0.72), 0 0 4px #af0000;
+  }
+  .headline h1 span { color: var(--acc-hi); }
+  .headline p {
+    margin: 8px 0 0; font-family: var(--mono); font-size: 12px;
+    letter-spacing: 0.16em; color: var(--muted); text-transform: uppercase;
+  }
+
+  /* Fancy Secondary Address Bar */
+  .omnibox-shell {
+    width: 100%;
+    padding: 8px;
+    border-radius: 22px;
+    background: rgba(10, 0, 0, 0.80);
+    backdrop-filter: blur(26px);
+    border: 1.5px solid rgba(175, 0, 0, 0.58);
+    box-shadow:
+      0 24px 64px rgba(0, 0, 0, 0.88),
+      0 0 36px rgba(175, 0, 0, 0.25),
+      inset 0 1px 0 rgba(255, 80, 80, 0.18);
+    display: flex; align-items: center; gap: 10px;
+    transition: all 0.18s ease;
+  }
+  .omnibox-shell:focus-within {
+    border-color: #ff3333;
+    box-shadow:
+      0 28px 72px rgba(0, 0, 0, 0.92),
+      0 0 46px rgba(223, 26, 26, 0.45),
+      inset 0 1px 0 rgba(255, 110, 110, 0.25);
+    transform: translateY(-1px);
+  }
+
+  .mode-badge {
+    min-width: 92px; height: 42px; padding: 0 12px;
+    border-radius: 14px;
+    background: rgba(175, 0, 0, 0.2);
+    border: 1px solid rgba(175, 0, 0, 0.6);
+    color: #ff8080;
+    font-family: var(--mono); font-size: 10.5px; font-weight: 800;
+    letter-spacing: 0.12em;
+    display: flex; align-items: center; justify-content: center;
+    user-select: none;
+    transition: all 0.15s ease;
+  }
+  .mode-badge.onion {
+    background: #af0000; border-color: #ff4d4d; color: #fff;
+    box-shadow: 0 0 22px rgba(223, 26, 26, 0.65);
+  }
+  .mode-badge.internal {
+    background: rgba(223, 26, 26, 0.28); border-color: #ff3333; color: #fff;
+  }
+
+  .omni-input {
+    flex: 1; height: 46px;
+    background: transparent; border: none; outline: none;
+    color: #fff; font-size: 17px; font-weight: 500;
+    font-family: var(--mono);
+    letter-spacing: 0.01em;
+    min-width: 0;
+  }
+  .omni-input::placeholder { color: var(--dim); font-family: var(--sans); font-size: 15px; }
+
+  .go-btn {
+    height: 44px; padding: 0 22px; border-radius: 14px;
+    border: 1px solid #ff3333;
+    background: var(--acc); color: #fff;
+    font-weight: 800; font-size: 13px; letter-spacing: 0.12em;
+    cursor: pointer; transition: all 0.15s ease;
+    box-shadow: 0 0 20px rgba(175, 0, 0, 0.5);
+  }
+  .go-btn:hover {
+    background: var(--acc-hi); border-color: #ff6666;
+    box-shadow: 0 0 28px rgba(223, 26, 26, 0.78);
+  }
+
+  /* Engine selector */
+  .engines {
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: center;
+  }
+  .eng {
+    padding: 5px 12px; border-radius: 999px;
+    border: 1px solid rgba(175, 0, 0, 0.35);
+    background: rgba(12, 0, 0, 0.72); color: var(--muted);
+    font-family: var(--mono); font-size: 11px; cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .eng:hover { border-color: #ff3333; color: #fff; }
+  .eng.active {
+    background: var(--acc); border-color: #ff4444; color: #fff;
+    box-shadow: 0 0 14px rgba(175, 0, 0, 0.55);
+  }
+
+  /* Quick stealth dock */
+  .dock {
+    display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+    margin-top: 6px;
+  }
+  .dock a {
+    padding: 10px 15px; border-radius: 13px;
+    background: rgba(12, 0, 0, 0.72);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(175, 0, 0, 0.36);
+    color: var(--txt); text-decoration: none;
+    font-size: 12.5px; font-weight: 700;
+    transition: all 0.15s ease;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .dock a:hover {
+    background: rgba(175, 0, 0, 0.25); border-color: #ff3333;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(175, 0, 0, 0.34);
+  }
+
+  /* Footer */
+  .footer {
+    position: fixed; bottom: 16px; left: 24px; right: 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    z-index: 2; gap: 16px;
+  }
+  .event { color: #ff4d4d; font-weight: 800; margin-right: 8px; }
+</style>
+</head>
+<body>
+<div class="bg" id="bg"></div>
+<div class="grid"></div>
+<div class="scanline"></div>
+
+<div class="status-strip">
+  <div class="chip-group">
+    <div class="pill"><span class="dot"></span> INCOGNITO++</div>
+    <div class="pill">TOR .ONION READY</div>
+    <div class="pill">ZERO HISTORY</div>
+  </div>
+  <div class="chip-group">
+    <a class="pill" href="./cavehouse.html" target="_blank">🔐 CAVEHOUSE</a>
+    <div class="pill" id="clock">--:--:--</div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="core">
+    <div class="emblem">
+      <div class="ring r2"></div>
+      <div class="ring"></div>
+      <img src="./devilium_icon_source.png" alt="Devilium" />
+    </div>
+
+    <div class="headline">
+      <h1>DEMON://<span>HIDDEN</span></h1>
+      <p>Stealth address bar • No trace • Darknet ready</p>
+    </div>
+
+    <form class="omnibox-shell" id="hiddenForm" autocomplete="off">
+      <div class="mode-badge" id="modeBadge">SEARCH</div>
+      <input class="omni-input" id="omni" type="text" spellcheck="false"
+             placeholder="Zadej web, .onion adresu, demon://cavehouse nebo vyhledávání..." autofocus />
+      <button class="go-btn" type="submit">ENTER ↵</button>
+    </form>
+
+    <div class="engines" id="engines">
+      <button type="button" class="eng active" data-engine="ddg">DuckDuckGo</button>
+      <button type="button" class="eng" data-engine="startpage">Startpage</button>
+      <button type="button" class="eng" data-engine="mojeek">Mojeek</button>
+      <button type="button" class="eng" data-engine="ahmia">Ahmia (.onion)</button>
+    </div>
+
+    <nav class="dock">
+      <a href="./cavehouse.html" target="_blank">🔐 Cavehouse Notes</a>
+      <a href="https://duckduckgo.com/">🦆 DuckDuckGo</a>
+      <a href="https://www.startpage.com/">🛡 Startpage</a>
+      <a href="https://mail.proton.me/">✉ Proton</a>
+      <a href="https://en.wikipedia.org/">📚 Wikipedia</a>
+      <a href="https://ahmia.fi/">🧅 Ahmia</a>
+    </nav>
+  </div>
+</main>
+
+<footer class="footer">
+  <div><span class="event" id="eventBadge"></span><span id="quoteText">Dirty flash. Dirty life.</span></div>
+  <div>Ctrl+K fokus • .onion automaticky přes Tor</div>
+</footer>
+
+<script>
+(() => {
+  const ENGINES = {
+    ddg: q => `https://duckduckgo.com/?q=${encodeURIComponent(q)}`,
+    startpage: q => `https://www.startpage.com/do/search?q=${encodeURIComponent(q)}`,
+    mojeek: q => `https://www.mojeek.com/search?q=${encodeURIComponent(q)}`,
+    ahmia: q => `https://ahmia.fi/search/?q=${encodeURIComponent(q)}`
+  };
+  let engine = "ddg";
+
+  const QUOTES = [
+    "Incognito is a toy. Devilium is a bunker.",
+    "Three hops through Tor, zero fucks given.",
+    "Your ISP sees nothing. The devil sees everything.",
+    "Every click leaves a ghost, not a trace.",
+    "Stealth mode: darker than #000000.",
+    "Dirty flash. Dirty life.",
+    "No telemetry. No apologies. No brakes.",
+    "Cute hoodie, dangerous terminal.",
+    "Femboy energy, demon browser.",
+    "Metadata stripped, dignity intact.",
+    "Zero logs. Zero mercy.",
+    "Packets routed through hell and back.",
+    "DNS leak? Not in this underworld.",
+    "The void stares back — and blocks your popups."
+  ];
+
+  function getEventQuote() {
+    const d = new Date(), m = d.getMonth() + 1, day = d.getDate();
+    if (m === 10 && day >= 25) return ["DEMONWEEN", "Booo! Demonween is here — haunted tabs, dead trackers."];
+    if (m === 12 && day >= 23 && day <= 26) return ["MERRY CHRISIT", "Merry Chrisit! All you get is zero ads and root access."];
+    if ((m === 12 && day >= 30) || (m === 1 && day <= 2)) return ["HAPPY NEW FEAR", "Happy New Fear! New year, same dirty flash."];
+    if (m === 4 && day === 1) return ["APRIL FOOLS", "April Fools! Switching to light mode... just kidding, #000000 forever."];
+    if (d.getDay() === 5 && day === 13) return ["FRIDAY 13TH", "Friday the 13th: the best day to dirty flash."];
+    return ["", QUOTES[Math.floor(Math.random() * QUOTES.length)]];
+  }
+
+  const omni = document.getElementById("omni");
+  const badge = document.getElementById("modeBadge");
+
+  function classify(raw) {
+    const v = raw.trim();
+    if (!v) return "SEARCH";
+    if (/^(demon|devilium|about|chrome|file):\/\//i.test(v)) return "INTERNAL";
+    if (/^https?:\/\/[^/]*\.onion\b/i.test(v) || /^[a-z0-9.-]+\.onion([/?#:]|$)/i.test(v)) return "ONION";
+    if (/^https?:\/\//i.test(v)) return "URL";
+    if (!/\s/.test(v) && /^[a-z0-9.-]+\.[a-z]{2,}([/?#:]|$)/i.test(v)) return "URL";
+    return "SEARCH";
+  }
+
+  function updateBadge() {
+    const c = classify(omni.value);
+    badge.className = "mode-badge" + (c === "ONION" ? " onion" : c === "INTERNAL" ? " internal" : "");
+    badge.textContent = c === "ONION" ? "ONION / TOR" : c;
+  }
+
+  function resolveUrl(raw) {
+    const v = raw.trim();
+    const low = v.toLowerCase().replace(/\/+$/, "");
+    if (low === "demon://cavehouse") return "./cavehouse.html";
+    if (low === "demon://hidden") return "./hidden.html";
+    const c = classify(v);
+    if (c === "INTERNAL") return v;
+    if (c === "ONION") return /^https?:\/\//i.test(v) ? v : "http://" + v;
+    if (c === "URL") return /^https?:\/\//i.test(v) ? v : "https://" + v;
+    return ENGINES[engine](v);
+  }
+
+  omni.addEventListener("input", updateBadge);
+  document.getElementById("hiddenForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = omni.value.trim();
+    if (!v) return;
+    const low = v.toLowerCase().replace(/\/+$/, "");
+    if (low === "demon://cavehouse") {
+      window.open("./cavehouse.html", "_blank");
+      return;
+    }
+    window.location.href = resolveUrl(v);
+  });
+
+  document.querySelectorAll("#engines .eng").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll("#engines .eng").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      engine = btn.dataset.engine;
+      omni.focus();
+    };
+  });
+
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault(); omni.focus(); omni.select();
+    } else if (e.key === "/" && document.activeElement !== omni) {
+      e.preventDefault(); omni.focus();
+    }
+  });
+
+  // Mouse-tracked crimson glass sheen
+  document.addEventListener("mousemove", e => {
+    const x = (e.clientX / window.innerWidth * 100).toFixed(1) + "%";
+    const y = (e.clientY / window.innerHeight * 100).toFixed(1) + "%";
+    document.getElementById("bg").style.setProperty("--mx", x);
+    document.getElementById("bg").style.setProperty("--my", y);
+  });
+
+  // Clock + quote
+  function tick() {
+    document.getElementById("clock").textContent = new Date().toLocaleTimeString("cs-CZ");
+  }
+  tick(); setInterval(tick, 1000);
+
+  function refreshQuote() {
+    const [ev, q] = getEventQuote();
+    document.getElementById("eventBadge").textContent = ev ? `[${ev}]` : "";
+    document.getElementById("quoteText").textContent = q;
+  }
+  refreshQuote(); setInterval(refreshQuote, 9000);
+})();
+</script>
+</body>
+</html>

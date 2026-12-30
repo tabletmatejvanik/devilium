@@ -1,0 +1,43 @@
+{
+  "brand": "Devilium",
+  "tagline": "Dirty flash. Dirty life. Zero trackers.",
+  "theme": {
+    "obsidian": "#0B0B10",
+    "mercury": "#161622",
+    "crimson": "#FF1E3C",
+    "violet": "#B026FF",
+    "ember": "#FF5500",
+    "text": "#F2F2F7",
+    "muted": "#8E8EA0"
+  },
+  "quotes": [
+    "Dirty flash. Dirty life.",
+    "No wipe, no mercy — boot anyway.",
+    "Unlock the bootloader. Unlock the mind.",
+    "If it didn't bootloop once, you didn't push it hard enough.",
+    "Trackers get blocked. Ads get incinerated. Reality gets patched.",
+    "Built for the ones who keep fastboot on speed dial.",
+    "Rooted, routed, and slightly unhinged.",
+    "Three hops through Tor, zero fucks given.",
+    "Senpai noticed your trackers and killed them all.",
+    "404: Compliance not found.",
+    "May your kernels compile clean and your builds stay dirty.",
+    "Stay dark. Stay fast. Stay ungovernable.",
+    "Wipe Dalvik? Nah. Live dangerously.",
+    "One browser to route them all — .onion included.",
+    "Glass UI, demon core, anime soul.",
+    "Your ISP sees nothing. The devil sees everything.",
+    "Compile hard, flash dirty, browse raw.",
+    "Systemless? Soul-less? No — Devilium.",
+    "When the world gives you ads, throw a Tor circuit at it.",
+    "Born in fastboot, raised on ramen and segfaults.",
+    "Patch the binary, break the feed, keep the night.",
+    "No telemetry. No apologies. No brakes."
+  ],
+  "torQuotes": [
+    "Welcome to the dark net — dirty flash, clean exit node.",
+    "Circuit armed. Your real IP left the building.",
+    "Three relays deep. Even God can't trace this tab.",
+    ".onion engaged — keep your hood up, senpai."
+  ]
+}

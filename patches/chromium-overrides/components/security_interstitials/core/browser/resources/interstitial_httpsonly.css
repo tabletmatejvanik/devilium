@@ -1,0 +1,153 @@
+/* Copyright 2021 The Chromium Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+html {
+  --primary30: #0842A0;
+  --primary90: #D3E3FD;
+  --google-blue-700: #1967d2;
+  --google-blue-300: #8ab4f8;
+
+  /* semantic color declarations */
+  --learn-more-link-color: var(--google-blue-700);
+  --tonal-container: var(--primary90);
+  --on-tonal-container: var(--primary30);
+
+  @media (prefers-color-scheme: dark) {
+    --learn-more-link-color: var(--google-blue-300);
+    --tonal-container: var(--primary30);
+    --on-tonal-container: var(--primary90);
+  }
+}
+
+.https-only #main-content a {
+  color: var(--learn-more-link-color);
+}
+
+.https-only .icon {
+  background-image: image-set(
+    url(images/1x/triangle_red.png) 1x,
+    url(images/2x/triangle_red.png) 2x);
+  filter: grayscale(1);
+}
+
+@media (prefers-color-scheme: dark) {
+  .https-only .icon {
+    filter: invert(1) grayscale(1);
+  }
+}
+
+.https-only ul {
+  padding-inline-start: 1.4rem;
+}
+
+/* Override the icon and colors for the August 2024 refresh */
+.https-only-august2024-refresh .icon {
+  background-image: url(images/no_encryption.svg);
+  filter: grayscale(1);
+}
+
+@media (prefers-color-scheme: dark) {
+  .https-only-august2024-refresh .icon {
+    filter: invert(1) grayscale(1);
+  }
+}
+
+.https-only-august2024-refresh .secondary-button {
+  --secondary-button-fill-color: var(--tonal-container);
+  --secondary-button-text-color: var(--on-tonal-container);
+  --secondary-button-hover-fill-color: var(--tonal-container);
+  border: 0;
+}
+
+
+/* === DEVILIUM #000000 + #AF0000 True Glass Override === */
+html, body {
+  background: radial-gradient(ellipse 65% 55% at 50% 15%, rgba(175, 0, 0, 0.22), transparent 65%), #000000 !important;
+  color: #f7ecec !important;
+}
+.interstitial-wrapper,
+#main-frame-error,
+.neterror .interstitial-wrapper {
+  background: rgba(12, 0, 0, 0.62) !important;
+  border: 1px solid rgba(175, 0, 0, 0.68) !important;
+  border-radius: 24px !important;
+  padding: 36px 40px !important;
+  box-shadow: 0 18px 64px rgba(0, 0, 0, 0.9), 0 0 36px rgba(175, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  backdrop-filter: blur(26px) saturate(165%) !important;
+  margin-top: 8vh !important;
+}
+h1, .main-content h1, #main-message h1 {
+  color: #AF0000 !important;
+  text-shadow: 0 0 22px rgba(175, 0, 0, 0.65) !important;
+  font-weight: 800 !important;
+}
+p, .main-content, #main-message, .error-code, .nav-wrapper, li, span {
+  color: #eedede !important;
+}
+.error-code {
+  color: #ff4545 !important;
+  font-family: "JetBrains Mono", monospace !important;
+  font-weight: 700 !important;
+}
+a, #details-button, .secondary-button, .small-link {
+  color: #ff4d4d !important;
+}
+button, .blue-button, #primary-button, #reload-button, .nav-wrapper button {
+  background: linear-gradient(135deg, #AF0000, #ff1f1f) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 90, 90, 0.65) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 0 22px rgba(175, 0, 0, 0.45) !important;
+  font-weight: 700 !important;
+}
+button:hover, #primary-button:hover, #reload-button:hover {
+  box-shadow: 0 0 32px rgba(175, 0, 0, 0.78) !important;
+}
+#details, .details {
+  background: rgba(0, 0, 0, 0.6) !important;
+  border: 1px solid rgba(175, 0, 0, 0.42) !important;
+  border-radius: 14px !important;
+  padding: 14px 18px !important;
+}
+.icon {
+  filter: drop-shadow(0 0 14px rgba(175, 0, 0, 0.75)) !important;
+}
+body::before {
+  content: "DEVILIUM · DIRTY FLASH. DIRTY LIFE.";
+  display: block;
+  text-align: center;
+  margin-top: 28px;
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: #AF0000;
+  text-shadow: 0 0 14px rgba(175, 0, 0, 0.75);
+}
+
+/* === DEVILIUM: hide technical diagnostic lines/codes at bottom === */
+.error-code,
+#details,
+#details-button,
+#suggestions-list,
+#diagnose-button,
+.suggestion-body,
+.suggestion-header,
+#main-message > p,
+.secondary-button.text-button {
+  display: none !important;
+}
+#main-frame-error,
+.interstitial-wrapper {
+  text-align: center !important;
+}
+#main-frame-error .icon,
+.interstitial-wrapper .icon {
+  margin: 0 auto 18px auto !important;
+}
+.nav-wrapper {
+  display: flex !important;
+  justify-content: center !important;
+  margin-top: 22px !important;
+}

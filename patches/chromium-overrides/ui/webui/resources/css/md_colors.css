@@ -1,0 +1,18 @@
+/* Devilium global md_colors override */
+@import url("//resources/brave/css/md_colors.css");
+
+html {
+  --md-background-color: #000000 !important;
+  --md-loading-message-color: #C89E9E !important;
+  --md-toolbar-height: 56px;
+  --md-toolbar-border: 1px solid rgba(175, 0, 0, 0.55) !important;
+  --md-toolbar-color: #000000 !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  html {
+    --md-background-color: #000000 !important;
+    --md-loading-message-color: #C89E9E !important;
+    --md-toolbar-border: 1px solid rgba(175, 0, 0, 0.55) !important;
+  }
+}

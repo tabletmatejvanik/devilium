@@ -1,0 +1,259 @@
+{
+  "count": 150,
+  "events": {
+    "demonween": {
+      "months_days": [
+        [
+          10,
+          25
+        ],
+        [
+          10,
+          26
+        ],
+        [
+          10,
+          27
+        ],
+        [
+          10,
+          28
+        ],
+        [
+          10,
+          29
+        ],
+        [
+          10,
+          30
+        ],
+        [
+          10,
+          31
+        ]
+      ],
+      "label": "DEMONWEEN",
+      "quotes": [
+        "Booo! Demonween is here — haunted tabs, dead trackers.",
+        "Trick or track? Devilium burns the trackers.",
+        "Spooky season: .onion pumpkins glowing #AF0000."
+      ]
+    },
+    "chrisit": {
+      "months_days": [
+        [
+          12,
+          23
+        ],
+        [
+          12,
+          24
+        ],
+        [
+          12,
+          25
+        ],
+        [
+          12,
+          26
+        ]
+      ],
+      "label": "MERRY CHRISIT",
+      "quotes": [
+        "Merry Chrisit! All you get is zero ads and root access.",
+        "Ho ho ho — Santa blocked your telemetry.",
+        "Silent night, overclocked fans."
+      ]
+    },
+    "new_fear": {
+      "months_days": [
+        [
+          12,
+          30
+        ],
+        [
+          12,
+          31
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "label": "HAPPY NEW FEAR",
+      "quotes": [
+        "Happy New Fear! New year, same dirty flash.",
+        "New year resolution: zero trackers, more thigh highs.",
+        "3, 2, 1… Happy New Fear, senpai!"
+      ]
+    },
+    "april_fools": {
+      "months_days": [
+        [
+          4,
+          1
+        ]
+      ],
+      "label": "APRIL FOOLS",
+      "quotes": [
+        "April Fools! Switching to light mode... just kidding, #000000 forever."
+      ]
+    }
+  },
+  "quotes": [
+    "Dirty flash. Dirty life.",
+    "No wipe, no mercy — boot anyway.",
+    "Unlock the bootloader. Unlock the mind.",
+    "If it didn't bootloop once, you didn't push it hard enough.",
+    "Trackers get blocked. Ads get incinerated.",
+    "Built for the ones who keep fastboot on speed dial.",
+    "Rooted, routed, and slightly unhinged.",
+    "Three hops through Tor, zero fucks given.",
+    "Senpai noticed your trackers and killed them all.",
+    "404: Compliance not found.",
+    "May your kernels compile clean and your builds stay dirty.",
+    "Stay dark. Stay fast. Stay ungovernable.",
+    "Wipe Dalvik? Nah. Live dangerously.",
+    "One browser to route them all — .onion included.",
+    "Glass UI, demon core, anime soul.",
+    "Your ISP sees nothing. The devil sees everything.",
+    "Compile hard, flash dirty, browse raw.",
+    "Systemless? Soul-less? No — Devilium.",
+    "When the world gives you ads, throw a Tor circuit at it.",
+    "Born in fastboot, raised on ramen and segfaults.",
+    "No telemetry. No apologies. No brakes.",
+    "fastboot flash recovery devilium.img",
+    "Brick today, legend tomorrow.",
+    "Clean flash is for cowards. Dirty flash builds character.",
+    "Bootloader unlocked, warranty evaporated.",
+    "Kernel panic? More like kernel spice.",
+    "Magisk hide? Nah, KernelSU Next all day.",
+    "Who needs SafetyNet when you have chaos?",
+    "Passkey denied, root shell granted.",
+    "SELinux: Permissive. Attitude: Aggressive.",
+    "Overclocked CPU, underclocked patience.",
+    "ZRAM screaming, swap smoking, browser flying.",
+    "TWRP backup? I trust vibes and NAND.",
+    "adb reboot bootloader — my favorite lullaby.",
+    "Factory reset? I prefer factory chaos.",
+    "Your stock ROM cries when it sees this kernel.",
+    "Custom DPI, custom life, zero bloatware.",
+    "Play Integrity? Never met her.",
+    "Undervolt the silicon, overvolt the soul.",
+    "Patch the boot.img, pray to the flash gods.",
+    "dmesg is just my diary.",
+    "If it boots twice in a row, ship it.",
+    "No GMS, no cry.",
+    "Debloated OS, bloated ambition.",
+    "Zero analytics, 100% pure rebellion.",
+    "Flashed at 3 AM, regretted nothing at 7.",
+    "My battery saver kills apps like a hitman.",
+    "Logcat scrolls faster than my regrets.",
+    "Dual-booting sanity and chaos.",
+    "Vendor partition? More like suggestion partition.",
+    "Sideloaded and proud.",
+    "No OTA updates, only midnight builds.",
+    "Warm silicon, cold coffee, fast frames.",
+    "Compiled on 10 cores, fueled by pure spite.",
+    "Symbol level 0, confidence level 9000.",
+    "Tor circuit armed — exit node is someone else's problem.",
+    ".onion engaged — keep your hood up, senpai.",
+    "Cookies deleted. Crumbs swept. Trails burned.",
+    "Fingerprinters hate this one weird demon.",
+    "Your ads were intercepted and fed to the void.",
+    "Encrypted by default, chaotic by design.",
+    "DNS leak? Not in this underworld.",
+    "HTTP? Cute. Try three Tor relays.",
+    "Zero trackers survived this page load.",
+    "Incognito is a toy. Devilium is a bunker.",
+    "Packets routed through hell and back.",
+    "No tracking pixels were allowed to live.",
+    "Adblock-rust eats banners for breakfast.",
+    "Big Tech scrolled past and trembled.",
+    "Stealth mode: darker than #000000.",
+    "Metadata stripped, dignity intact.",
+    "Who needs a VPN ad when you have Tor?",
+    "Firewall up, middle finger higher.",
+    "Privacy isn't a feature, it's a weapon.",
+    "Silent packets, loud aesthetic.",
+    "The void stares back — and blocks your popups.",
+    "Telemetry endpoint: 127.0.0.1.",
+    "Every click leaves a ghost, not a trace.",
+    "Black hat energy, open source heart.",
+    "Trust nobody, verify the SHA256.",
+    "Zero logs. Zero mercy.",
+    "Routing through shadows since boot.",
+    "Your cursor moves in stealth.",
+    "Keep calm and check the checksum.",
+    "Sudo make me disappear.",
+    "Thigh highs increase kernel compile speed by +15%.",
+    "Programming socks: on. Adblocker: armed.",
+    "Cute skirt, terrifying root access.",
+    "Femboy energy, demon browser.",
+    "Compiling Chromium in pastel thigh highs.",
+    "Nyarch vibes, #AF0000 accent.",
+    "Soft aesthetic, brutal privacy.",
+    "UwU your trackers got obliterated.",
+    "Kawaii on the streets, root shell in the sheets.",
+    "Monster Energy & pink keyboards power this build.",
+    "Choker tight, firewall tighter.",
+    "Blåhaj approved this Chromium fork.",
+    "Certified femboy network engineer.",
+    "Anime eyes, laser-focused adblocking.",
+    "Cat ears boost Wi-Fi signal — trust the science.",
+    "Nyan-encrypted traffic only.",
+    "Cute hoodie, dangerous terminal.",
+    "Slaying bugs in thigh highs since M160.",
+    "Pink LEDs, #000000 soul.",
+    "Senpai, your cookies are burning.",
+    "Femboy-tested, Tor-approved.",
+    "More stylish than your ISP's subpoena.",
+    "Glitter in the hair, sudo in the shell.",
+    "Anime protagonist energy, zero popups.",
+    "Sipping iced matcha while dirty flashing.",
+    "Cuteness overload, tracker underflow.",
+    "Skirt goes spinny, Siso goes brrrr.",
+    "Baka! Don't send my telemetry.",
+    "Pretty pixels, lethal firewall.",
+    "Daemon-chan says: block all third-party scripts.",
+    "Soft paws, sharp packets.",
+    "Dress cute, browse ruthless.",
+    "Shinigami speed, idol aesthetic.",
+    "Headpats for every blocked tracker.",
+    "Zero ads, maximum moe.",
+    "Femboy OS energy inside every tab.",
+    "Midnight anime marathon over Tor.",
+    "Bow tie optional, dark mode mandatory.",
+    "Kitsune tails, crimson trails.",
+    "Powered by ramen, Blåhaj, and Rust.",
+    "Built different. Built in C++ and rage.",
+    "Segmentation fault? That's just a vibe check.",
+    "Git push --force — destiny favors the bold.",
+    "Sleep is for people on stock firmware.",
+    "99% CPU, 100% drama.",
+    "Warning: may contain traces of pure chaos.",
+    "Light mode burns retinas and souls.",
+    "Tabs open: too many. Regrets: none.",
+    "OLED black so deep it absorbs complaints.",
+    "Crimson glow for crimson minds.",
+    "We don't follow standards, we fork them.",
+    "Your browser collects data. Mine collects souls.",
+    "One more tab won't hurt... probably.",
+    "No cloud sync, only pure local dominance.",
+    "Peak engineering wrapped in bad decisions.",
+    "Booo! Happy Demonween — may your tabs stay haunted.",
+    "Merry Chrisit! No gifts, just blocked trackers.",
+    "Happy New Fear! New year, same dirty flash.",
+    "Trick or track — trackers get tricked and terminated.",
+    "Ho ho ho, your cookies got coal.",
+    "Midnight countdown: 3, 2, 1… kernel panic!",
+    "Spooky season: .onion pumpkins glowing bright.",
+    "Silent night, noisy GPU fans.",
+    "April Fools: light mode activated... just kidding.",
+    "Friday the 13th: the best day to dirty flash."
+  ]
+}

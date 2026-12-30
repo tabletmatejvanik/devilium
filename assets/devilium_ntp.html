@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Devilium — New Tab</title>
+<style>
+  :root {
+    --obsidian: #0b0b10;
+    --mercury: #161622;
+    --crimson: #ff1e3c;
+    --violet: #b026ff;
+    --text: #f2f2f7;
+    --muted: #9898ad;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    font-family: "Inter", "JetBrains Mono", system-ui, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(circle at 18% 20%, rgba(255,30,60,0.22), transparent 42%),
+      radial-gradient(circle at 82% 78%, rgba(176,38,255,0.24), transparent 45%),
+      linear-gradient(145deg, #07070b 0%, #0d0d16 55%, #12091a 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    overflow: hidden;
+  }
+  .badge {
+    position: fixed;
+    top: 22px;
+    right: 26px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: rgba(255,30,60,0.14);
+    border: 1px solid rgba(255,30,60,0.45);
+    backdrop-filter: blur(14px);
+    color: #ff6b81;
+  }
+  .card {
+    max-width: 720px;
+    width: 100%;
+    text-align: center;
+    padding: 46px 38px;
+    border-radius: 28px;
+    background: rgba(22, 22, 34, 0.56);
+    border: 1px solid rgba(255,255,255,0.10);
+    box-shadow: 0 24px 80px rgba(0,0,0,0.65), 0 0 40px rgba(255,30,60,0.15);
+    backdrop-filter: blur(24px);
+  }
+  .logo {
+    width: 96px;
+    height: 96px;
+    border-radius: 24px;
+    margin: 0 auto 18px;
+    display: block;
+    box-shadow: 0 0 36px rgba(255,30,60,0.55), 0 0 60px rgba(176,38,255,0.35);
+    object-fit: cover;
+  }
+  h1 {
+    font-size: 46px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    background: linear-gradient(90deg, #ff1e3c, #ff6b81, #b026ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-transform: uppercase;
+  }
+  .quote {
+    margin-top: 16px;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text);
+    min-height: 30px;
+  }
+  .search {
+    margin-top: 28px;
+    display: flex;
+    gap: 10px;
+  }
+  .search input {
+    flex: 1;
+    padding: 15px 18px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(8,8,14,0.72);
+    color: var(--text);
+    font-size: 16px;
+    outline: none;
+  }
+  .search input:focus {
+    border-color: var(--crimson);
+    box-shadow: 0 0 0 3px rgba(255,30,60,0.22);
+  }
+  .search button {
+    padding: 0 22px;
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, var(--crimson), var(--violet));
+  }
+  .pills {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .pill.tor { color: #d68cff; border-color: rgba(176,38,255,0.4); }
+</style>
+</head>
+<body>
+  <div class="badge">Shields ON · Tor Auto-.onion</div>
+  <div class="card">
+    <img class="logo" src="devilium_icon_source.png" alt="Devilium" />
+    <h1>Devilium</h1>
+    <div class="quote" id="quote">Dirty flash. Dirty life.</div>
+    <form class="search" onsubmit="go(event)">
+      <input id="q" placeholder="Hledej nebo zadej .onion adresu..." autofocus />
+      <button type="submit">GO</button>
+    </form>
+    <div class="pills">
+      <span class="pill">Brave Adblock-Rust</span>
+      <span class="pill tor">.onion → Built-in Tor</span>
+      <span class="pill">Anime × Dark Mercury</span>
+    </div>
+  </div>
+<script>
+const QUOTES = [
+  "Dirty flash. Dirty life.",
+  "No wipe, no mercy — boot anyway.",
+  "Unlock the bootloader. Unlock the mind.",
+  "Trackers get blocked. Ads get incinerated.",
+  "Senpai noticed your trackers and killed them all.",
+  "Three hops through Tor, zero fucks given.",
+  "May your kernels compile clean and your builds stay dirty.",
+  "Glass UI, demon core, anime soul.",
+  "Your ISP sees nothing. The devil sees everything."
+];
+const TOR_QUOTES = [
+  "Welcome to the dark net — dirty flash, clean exit node.",
+  ".onion engaged — keep your hood up, senpai."
+];
+const el = document.getElementById("quote");
+el.textContent = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+function go(e) {
+  e.preventDefault();
+  const v = document.getElementById("q").value.trim();
+  if (!v) return;
+  if (v.includes(".onion")) {
+    el.textContent = TOR_QUOTES[Math.floor(Math.random() * TOR_QUOTES.length)];
+  }
+  const url = /^https?:\/\//i.test(v) ? v : (v.includes(".") ? "https://" + v : "https://search.brave.com/search?q=" + encodeURIComponent(v));
+  window.location.href = url;
+}
+</script>
+</body>
+</html>

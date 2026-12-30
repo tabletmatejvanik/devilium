@@ -1,0 +1,14 @@
+workspace/
+dist/
+node26/
+*.AppImage
+*.deb
+*.apk
+*.exe
+*.zip
+*.db
+*.keystore
+*.pem
+.env*
+Cached Theme.pak
+__pycache__/

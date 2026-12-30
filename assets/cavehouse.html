@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>demon://cavehouse — Secret Vault</title>
+<style>
+  :root {
+    --blk: #000000;
+    --glass: rgba(12, 0, 0, 0.78);
+    --glass-solid: #0c0000;
+    --glass-hi: rgba(34, 0, 0, 0.86);
+    --acc: #af0000;
+    --acc-hi: #df1a1a;
+    --acc-glow: rgba(175, 0, 0, 0.52);
+    --acc-soft: rgba(175, 0, 0, 0.16);
+    --txt: #f8eeee;
+    --muted: #c89e9e;
+    --dim: #7f5353;
+    --line: rgba(175, 0, 0, 0.42);
+    --line-hi: rgba(255, 51, 51, 0.85);
+    --mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--blk); color: var(--txt);
+    font-family: var(--sans); overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: "";
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(175, 0, 0, 0.20), transparent 44%),
+      radial-gradient(circle at 86% 88%, rgba(175, 0, 0, 0.16), transparent 46%),
+      linear-gradient(180deg, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.90)),
+      url("./devilium_wallpaper.jpg") center/cover no-repeat;
+    filter: saturate(1.12);
+    pointer-events: none;
+  }
+
+  body::after {
+    content: "";
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(175, 0, 0, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(175, 0, 0, 0.045) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: radial-gradient(circle at center, black 35%, transparent 90%);
+    pointer-events: none;
+  }
+
+  .app {
+    position: relative; z-index: 1;
+    display: grid;
+    grid-template-rows: 58px 1fr 40px;
+    height: 100vh;
+  }
+
+  /* Top bar */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px;
+    background: rgba(6, 0, 0, 0.84);
+    backdrop-filter: blur(22px);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 4px 28px rgba(0, 0, 0, 0.75);
+  }
+  .brand {
+    display: flex; align-items: center; gap: 11px;
+    min-width: 0;
+  }
+  .brand img {
+    width: 30px; height: 30px; border-radius: 9px;
+    border: 1px solid var(--acc);
+    box-shadow: 0 0 16px var(--acc-glow);
+  }
+  .brand-title {
+    font-weight: 800; letter-spacing: 0.14em; font-size: 13px;
+    color: var(--txt);
+  }
+  .brand-title span { color: var(--acc-hi); }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em;
+    background: var(--acc-soft); border: 1px solid var(--line);
+    color: #ff9c9c; white-space: nowrap;
+  }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--acc-hi); box-shadow: 0 0 10px var(--acc-hi);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.8); }
+  }
+
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 32px; padding: 0 12px; border-radius: 9px;
+    border: 1px solid var(--line);
+    background: rgba(14, 0, 0, 0.85); color: var(--txt);
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s ease; text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn:hover {
+    background: var(--glass-hi); border-color: var(--line-hi);
+    box-shadow: 0 0 14px rgba(175, 0, 0, 0.32);
+    color: #fff;
+  }
+  .btn-primary {
+    background: var(--acc); border-color: #ff3333; color: #fff;
+    box-shadow: 0 0 18px rgba(175, 0, 0, 0.45);
+  }
+  .btn-primary:hover {
+    background: var(--acc-hi); border-color: #ff5555;
+    box-shadow: 0 0 24px rgba(223, 26, 26, 0.65);
+  }
+  .btn-danger:hover {
+    background: #5a0000; border-color: #ff3333;
+  }
+  .btn-sm { height: 28px; padding: 0 9px; font-size: 11px; border-radius: 7px; }
+
+  /* Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    min-height: 0;
+    gap: 14px;
+    padding: 14px 16px;
+  }
+
+  .panel {
+    background: var(--glass);
+    backdrop-filter: blur(22px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 14px 48px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 80, 80, 0.12);
+    min-height: 0;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Sidebar */
+  .sidebar-head { padding: 12px 12px 10px; border-bottom: 1px solid rgba(175, 0, 0, 0.28); display: flex; flex-direction: column; gap: 10px; }
+  .seg {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    padding: 3px; border-radius: 11px;
+    background: rgba(0, 0, 0, 0.65); border: 1px solid rgba(175, 0, 0, 0.3);
+  }
+  .seg button {
+    height: 30px; border: none; border-radius: 8px;
+    background: transparent; color: var(--muted);
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .seg button.active {
+    background: var(--acc); color: #fff;
+    box-shadow: 0 0 16px rgba(175, 0, 0, 0.5);
+  }
+
+  .search {
+    width: 100%; height: 34px; padding: 0 12px;
+    border-radius: 9px; border: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.78); color: var(--txt);
+    font-size: 12.5px; outline: none;
+  }
+  .search:focus { border-color: var(--line-hi); box-shadow: 0 0 12px rgba(175, 0, 0, 0.35); }
+  .search::placeholder { color: var(--dim); }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip {
+    padding: 3px 8px; border-radius: 999px; font-size: 10.5px;
+    border: 1px solid rgba(175, 0, 0, 0.35);
+    background: rgba(0, 0, 0, 0.6); color: var(--muted);
+    cursor: pointer; transition: all 0.12s;
+  }
+  .chip:hover, .chip.active {
+    background: var(--acc); border-color: #ff3333; color: #fff;
+  }
+
+  .list {
+    flex: 1; overflow-y: auto; padding: 10px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .list::-webkit-scrollbar { width: 6px; }
+  .list::-webkit-scrollbar-thumb { background: rgba(175, 0, 0, 0.45); border-radius: 99px; }
+
+  .note-card {
+    padding: 10px 11px; border-radius: 11px;
+    border: 1px solid rgba(175, 0, 0, 0.25);
+    background: rgba(0, 0, 0, 0.55);
+    cursor: pointer; transition: all 0.15s ease;
+    position: relative;
+  }
+  .note-card:hover { border-color: var(--line-hi); background: rgba(28, 0, 0, 0.72); }
+  .note-card.active {
+    border-color: #ff3333;
+    background: linear-gradient(135deg, rgba(175, 0, 0, 0.26), rgba(14, 0, 0, 0.9));
+    box-shadow: 0 0 18px rgba(175, 0, 0, 0.28);
+  }
+  .note-card-title {
+    font-size: 13px; font-weight: 700; color: var(--txt);
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    margin-bottom: 4px;
+  }
+  .note-card-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .note-card-preview {
+    font-size: 11.5px; color: var(--muted); line-height: 1.38;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .note-card-meta {
+    margin-top: 6px; display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 10px; color: var(--dim);
+  }
+
+  .sidebar-foot {
+    padding: 10px 12px; border-top: 1px solid rgba(175, 0, 0, 0.28);
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--mono); font-size: 10.5px; color: var(--muted);
+  }
+
+  /* Main editor */
+  .editor-head {
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid rgba(175, 0, 0, 0.28);
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .title-row { display: flex; align-items: center; gap: 10px; }
+  .title-input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--txt); font-size: 22px; font-weight: 800; letter-spacing: 0.01em;
+  }
+  .title-input::placeholder { color: var(--dim); }
+
+  .meta-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tags-input {
+    flex: 1; min-width: 180px; height: 28px; padding: 0 10px;
+    border-radius: 8px; border: 1px solid rgba(175, 0, 0, 0.32);
+    background: rgba(0, 0, 0, 0.6); color: var(--txt);
+    font-family: var(--mono); font-size: 11px; outline: none;
+  }
+  .tags-input:focus { border-color: var(--line-hi); }
+  .status-txt { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+
+  .editor-body {
+    flex: 1; padding: 14px 18px; display: flex; min-height: 0;
+  }
+  .textarea {
+    flex: 1; width: 100%; height: 100%; resize: none;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(175, 0, 0, 0.25);
+    border-radius: 12px; padding: 16px;
+    color: var(--txt); font-size: 14px; line-height: 1.65;
+    font-family: var(--sans); outline: none;
+    transition: border-color 0.15s;
+  }
+  .textarea.mono { font-family: var(--mono); font-size: 13px; }
+  .textarea:focus { border-color: var(--line-hi); box-shadow: inset 0 0 24px rgba(175, 0, 0, 0.12); }
+
+  /* Vault / Quick Save view */
+  .vault-wrap {
+    flex: 1; overflow-y: auto; padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .vault-wrap::-webkit-scrollbar { width: 6px; }
+  .vault-wrap::-webkit-scrollbar-thumb { background: rgba(175, 0, 0, 0.45); border-radius: 99px; }
+
+  .quick-save {
+    display: grid; grid-template-columns: 180px 1fr auto; gap: 8px;
+    padding: 12px; border-radius: 12px;
+    background: rgba(0, 0, 0, 0.65); border: 1px solid var(--line);
+  }
+  .dropzone {
+    border: 2px dashed rgba(175, 0, 0, 0.58);
+    border-radius: 14px; padding: 24px;
+    text-align: center; background: rgba(18, 0, 0, 0.35);
+    cursor: pointer; transition: all 0.18s;
+  }
+  .dropzone:hover, .dropzone.drag {
+    border-color: #ff3333; background: rgba(175, 0, 0, 0.16);
+    box-shadow: 0 0 24px rgba(175, 0, 0, 0.25);
+  }
+  .dropzone strong { color: #ff6666; }
+
+  .vault-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 10px;
+  }
+  .vault-item {
+    padding: 12px; border-radius: 12px;
+    border: 1px solid rgba(175, 0, 0, 0.32);
+    background: rgba(0, 0, 0, 0.68);
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .vault-item img {
+    width: 100%; height: 120px; object-fit: cover;
+    border-radius: 8px; border: 1px solid rgba(175, 0, 0, 0.3);
+  }
+  .vault-name { font-size: 13px; font-weight: 700; word-break: break-word; }
+  .vault-val {
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    word-break: break-all; max-height: 58px; overflow: hidden;
+  }
+  .vault-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+
+  .empty {
+    margin: auto; text-align: center; color: var(--muted); padding: 30px;
+  }
+  .empty h3 { margin: 0 0 8px; color: var(--acc-hi); letter-spacing: 0.08em; }
+
+  /* Footer */
+  .footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px;
+    background: rgba(6, 0, 0, 0.86);
+    border-top: 1px solid rgba(175, 0, 0, 0.3);
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+  }
+  .quote { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 72vw; }
+  .event-badge { color: #ff4d4d; font-weight: 700; margin-right: 8px; }
+
+  /* Modal / Lockscreen */
+  .overlay {
+    position: fixed; inset: 0; z-index: 99;
+    background: rgba(0, 0, 0, 0.90);
+    backdrop-filter: blur(22px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .overlay.show { display: flex; }
+  .modal {
+    width: min(440px, 95vw);
+    padding: 24px; border-radius: 18px;
+    background: rgba(12, 0, 0, 0.92);
+    border: 1px solid var(--acc);
+    box-shadow: 0 0 48px rgba(175, 0, 0, 0.45);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .modal h2 { margin: 0; font-size: 18px; color: #fff; letter-spacing: 0.04em; }
+  .modal p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; right: 20px; bottom: 54px; z-index: 120;
+    padding: 10px 16px; border-radius: 10px;
+    background: rgba(16, 0, 0, 0.95);
+    border: 1px solid #ff3333; color: #fff;
+    font-size: 12px; font-weight: 600;
+    box-shadow: 0 0 24px rgba(175, 0, 0, 0.55);
+    opacity: 0; transform: translateY(10px); pointer-events: none;
+    transition: all 0.2s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <img src="./devilium_icon_source.png" alt="Devilium" />
+      <div class="brand-title">DEMON://<span>CAVEHOUSE</span></div>
+      <div class="pill"><span class="dot"></span> SECRET VAULT • LOCAL</div>
+    </div>
+    <div class="top-actions">
+      <a class="btn btn-sm" href="./hidden.html" target="_blank" title="Otevřít stealth okno">🕳 Hidden</a>
+      <button class="btn btn-sm" id="btnExport">Export</button>
+      <button class="btn btn-sm" id="btnImport">Import</button>
+      <button class="btn btn-sm" id="btnLock">🔒 Zamknout</button>
+      <button class="btn btn-sm btn-danger" id="btnWipe">Spálit</button>
+      <input type="file" id="importFile" accept=".json" class="hidden" />
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Sidebar -->
+    <aside class="panel">
+      <div class="sidebar-head">
+        <div class="seg">
+          <button id="tabNotes" class="active">Poznámky</button>
+          <button id="tabVault">Úložiště</button>
+        </div>
+        <input class="search" id="searchInput" placeholder="Hledat v Cavehouse..." />
+        <div class="tag-row" id="tagBar"></div>
+      </div>
+      <div class="list" id="notesList"></div>
+      <div class="sidebar-foot">
+        <span id="countLabel">0 položek</span>
+        <button class="btn btn-sm btn-primary" id="btnNew">+ Nová</button>
+      </div>
+    </aside>
+
+    <!-- Main: Notes Editor -->
+    <section class="panel" id="notesPane">
+      <div class="editor-head">
+        <div class="title-row">
+          <input class="title-input" id="noteTitle" placeholder="Název tajné poznámky..." />
+          <button class="btn btn-sm" id="btnPin" title="Připnout">📌</button>
+          <button class="btn btn-sm" id="btnMono" title="Monospace režim">⌘</button>
+          <button class="btn btn-sm" id="btnCopy">Kopírovat</button>
+          <button class="btn btn-sm btn-danger" id="btnDelete">Smazat</button>
+          <button class="btn btn-sm btn-primary" id="btnSave">Uložit do Cavehouse</button>
+        </div>
+        <div class="meta-row">
+          <input class="tags-input" id="noteTags" placeholder="tagy (např. tajné, tor, nápady)" />
+          <span class="status-txt" id="saveStatus">Připraveno</span>
+        </div>
+      </div>
+      <div class="editor-body">
+        <textarea class="textarea" id="noteBody" placeholder="Piš cokoliv — poznámky, .onion adresy, hesla, plány, snippet kódu...
+
+Vše se ukládá lokálně do Cavehouse (Ctrl+S pro okamžité uložení).
+Můžeš zapnout i zámek heslem s AES-GCM šifrováním."></textarea>
+      </div>
+    </section>
+
+    <!-- Main: Vault Files & Links -->
+    <section class="panel hidden" id="vaultPane">
+      <div class="editor-head">
+        <div class="title-row">
+          <div style="font-size:19px;font-weight:800;flex:1;">Tajné úložiště <span style="color:var(--acc-hi);">Cavehouse</span></div>
+          <span class="status-txt" id="vaultStats">0 uložených položek</span>
+        </div>
+      </div>
+      <div class="vault-wrap">
+        <form class="quick-save" id="quickSaveForm">
+          <input class="search" id="qsName" placeholder="Název (volitelné)" />
+          <input class="search" id="qsValue" placeholder="Ulož tajný odkaz, .onion adresu nebo text..." required />
+          <button class="btn btn-primary" type="submit">Uložit</button>
+        </form>
+        <div class="dropzone" id="dropzone">
+          Přetáhni sem <strong>soubor nebo obrázek</strong> — nebo klikni a vyber.<br/>
+          <span style="font-size:11.5px;color:var(--muted);">Uloží se lokálně do IndexedDB (přežije zavření i restart Devilium).</span>
+          <input type="file" id="vaultFileInput" multiple class="hidden" />
+        </div>
+        <div class="vault-grid" id="vaultGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="quote"><span class="event-badge" id="eventBadge"></span><span id="quoteText">Dirty flash. Dirty life.</span></div>
+    <div>Ctrl+S uložit • Ctrl+N nová • Ctrl+L zamknout</div>
+  </footer>
+</div>
+
+<!-- Lock / Set Password Overlay -->
+<div class="overlay" id="lockOverlay">
+  <div class="modal">
+    <h2 id="lockTitle">Cavehouse je zamčený</h2>
+    <p id="lockDesc">Zadej své heslo pro odemčení tajného trezoru.</p>
+    <input class="search" id="lockPass" type="password" placeholder="Heslo / PIN..." autocomplete="off" />
+    <div id="lockErr" style="color:#ff5555;font-size:12px;min-height:16px;"></div>
+    <div class="modal-actions">
+      <button class="btn" id="lockCancel">Zrušit</button>
+      <button class="btn btn-primary" id="lockSubmit">Odemknout</button>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Confirm Modal -->
+<div class="overlay" id="confirmOverlay">
+  <div class="modal">
+    <h2 id="confirmTitle">Potvrzení</h2>
+    <p id="confirmDesc"></p>
+    <div class="modal-actions">
+      <button class="btn" id="confirmNo">Zrušit</button>
+      <button class="btn btn-primary" id="confirmYes">Potvrdit</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const LS_NOTES = "devilium_cavehouse_notes_v1";
+  const LS_ENC = "devilium_cavehouse_enc_v1";
+  const LS_HASH = "devilium_cavehouse_hash_v1";
+  const LS_MONO = "devilium_cavehouse_mono_v1";
+  const DB_NAME = "devilium_cavehouse_vault";
+  const DB_STORE = "items";
+
+  const QUOTES = [
+    "Dirty flash. Dirty life.",
+    "Three hops through Tor, zero fucks given.",
+    "OLED black so deep it absorbs complaints.",
+    "No cloud sync, only pure local dominance.",
+    "Cookies deleted. Crumbs swept. Trails burned.",
+    "Incognito is a toy. Devilium is a bunker.",
+    "Encrypted by default, chaotic by design.",
+    "Glass UI, demon core, anime soul.",
+    "Zero logs. Zero mercy.",
+    "Your browser collects data. Mine collects souls.",
+    "Senpai noticed your trackers and killed them all.",
+    "Cute skirt, terrifying root access.",
+    "Blåhaj approved this Chromium fork.",
+    "Midnight builds, secret notes, #AF0000 glow.",
+    "Trust nobody, verify the SHA256."
+  ];
+
+  function getEventQuote() {
+    const d = new Date(), m = d.getMonth() + 1, day = d.getDate();
+    if (m === 10 && day >= 25) return ["DEMONWEEN", "Booo! Demonween is here — haunted tabs, dead trackers."];
+    if (m === 12 && day >= 23 && day <= 26) return ["MERRY CHRISIT", "Merry Chrisit! All you get is zero ads and root access."];
+    if ((m === 12 && day >= 30) || (m === 1 && day <= 2)) return ["HAPPY NEW FEAR", "Happy New Fear! New year, same dirty flash."];
+    if (m === 4 && day === 1) return ["APRIL FOOLS", "April Fools! Switching to light mode... just kidding, #000000 forever."];
+    if (d.getDay() === 5 && day === 13) return ["FRIDAY 13TH", "Friday the 13th: the best day to dirty flash."];
+    return ["", QUOTES[Math.floor(Math.random() * QUOTES.length)]];
+  }
+
+  let notes = [];
+  let activeId = null;
+  let activeTag = "vše";
+  let mode = "notes";
+  let sessionPass = null;
+  let saveTimer = null;
+  let db = null;
+
+  const $ = id => document.getElementById(id);
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._tm);
+    toast._tm = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+
+  function fmtTime(ts) {
+    const d = new Date(ts);
+    return d.toLocaleString("cs-CZ", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  }
+
+  function makeId() {
+    return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+  }
+
+  // Optional WebCrypto AES-GCM vault lock
+  async function sha256Hex(str) {
+    if (window.crypto && crypto.subtle) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("devilium:" + str));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+    return (h >>> 0).toString(16);
+  }
+
+  async function deriveKey(pass, salt) {
+    const raw = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
+      raw, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+    );
+  }
+
+  function b64(bytes) {
+    let s = ""; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s);
+  }
+  function unb64(str) {
+    return Uint8Array.from(atob(str), c => c.charCodeAt(0));
+  }
+
+  async function saveNotesStorage() {
+    const payload = JSON.stringify(notes);
+    if (sessionPass && window.crypto && crypto.subtle) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKey(sessionPass, salt);
+      const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(payload));
+      localStorage.setItem(LS_ENC, JSON.stringify({ s: b64(salt), i: b64(iv), c: b64(new Uint8Array(ct)) }));
+      localStorage.removeItem(LS_NOTES);
+    } else if (!localStorage.getItem(LS_HASH)) {
+      localStorage.setItem(LS_NOTES, payload);
+      localStorage.removeItem(LS_ENC);
+    }
+    $("saveStatus").textContent = "Uloženo • " + new Date().toLocaleTimeString("cs-CZ");
+  }
+
+  async function loadNotesEncrypted(pass) {
+    const raw = localStorage.getItem(LS_ENC);
+    if (!raw) return JSON.parse(localStorage.getItem(LS_NOTES) || "[]");
+    const obj = JSON.parse(raw);
+    const key = await deriveKey(pass, unb64(obj.s));
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(obj.i) }, key, unb64(obj.c));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  function seedIfEmpty() {
+    if (notes.length === 0) {
+      const n = {
+        id: makeId(),
+        title: "Vítej v Cavehouse",
+        body: "Tady je tvůj tajný trezor (demon://cavehouse).\n\n• Poznámky se automaticky ukládají lokálně na disk.\n• V záložce Úložiště můžeš uložit odkazy, .onion adresy, texty i soubory/obrázky.\n• Tlačítko Zamknout nastaví volitelné heslo s AES-GCM šifrováním.\n• Zkus taky demon://hidden pro stealth Incognito++ adresní řádek.\n\nDirty flash. Dirty life.",
+        tags: ["tajné"],
+        pinned: true,
+        updated: Date.now()
+      };
+      notes.push(n);
+      activeId = n.id;
+      saveNotesStorage();
+    } else if (!activeId || !notes.some(n => n.id === activeId)) {
+      activeId = sortedNotes()[0].id;
+    }
+  }
+
+  function sortedNotes() {
+    return [...notes].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updated - a.updated);
+  }
+
+  function allTags() {
+    const s = new Set(["vše", "připnuté"]);
+    notes.forEach(n => (n.tags || []).forEach(t => { if (t.trim()) s.add(t.trim().toLowerCase()); }));
+    return [...s];
+  }
+
+  function renderTags() {
+    const bar = $("tagBar");
+    bar.innerHTML = "";
+    allTags().forEach(tag => {
+      const el = document.createElement("button");
+      el.className = "chip" + (tag === activeTag ? " active" : "");
+      el.textContent = tag;
+      el.onclick = () => { activeTag = tag; renderAll(); };
+      bar.appendChild(el);
+    });
+  }
+
+  function filteredNotes() {
+    const q = $("searchInput").value.trim().toLowerCase();
+    return sortedNotes().filter(n => {
+      if (activeTag === "připnuté" && !n.pinned) return false;
+      if (activeTag !== "vše" && activeTag !== "připnuté" && !(n.tags || []).map(t => t.toLowerCase()).includes(activeTag)) return false;
+      if (!q) return true;
+      return (n.title + " " + n.body + " " + (n.tags || []).join(" ")).toLowerCase().includes(q);
+    });
+  }
+
+  function renderList() {
+    const list = $("notesList");
+    const items = filteredNotes();
+    list.innerHTML = "";
+    $("countLabel").textContent = `${items.length} / ${notes.length} poznámek`;
+    if (!items.length) {
+      list.innerHTML = `<div class="empty" style="padding:20px;font-size:12px;">Nic nenalezeno.</div>`;
+      return;
+    }
+    items.forEach(n => {
+      const card = document.createElement("div");
+      card.className = "note-card" + (n.id === activeId ? " active" : "");
+      const title = document.createElement("div");
+      title.className = "note-card-title";
+      const sp = document.createElement("span");
+      sp.textContent = n.title || "Bez názvu";
+      title.appendChild(sp);
+      if (n.pinned) {
+        const pin = document.createElement("span");
+        pin.textContent = "📌"; pin.style.fontSize = "11px";
+        title.appendChild(pin);
+      }
+      const prev = document.createElement("div");
+      prev.className = "note-card-preview";
+      prev.textContent = (n.body || "").trim() || "(prázdná poznámka)";
+      const meta = document.createElement("div");
+      meta.className = "note-card-meta";
+      meta.innerHTML = `<span>${(n.tags || []).slice(0, 2).join(", ")}</span><span>${fmtTime(n.updated)}</span>`;
+      card.append(title, prev, meta);
+      card.onclick = () => { activeId = n.id; renderEditor(); renderList(); };
+      list.appendChild(card);
+    });
+  }
+
+  function renderEditor() {
+    const n = notes.find(x => x.id === activeId);
+    if (!n) {
+      $("noteTitle").value = ""; $("noteBody").value = ""; $("noteTags").value = "";
+      return;
+    }
+    $("noteTitle").value = n.title || "";
+    $("noteBody").value = n.body || "";
+    $("noteTags").value = (n.tags || []).join(", ");
+    $("btnPin").textContent = n.pinned ? "📍" : "📌";
+    $("btnPin").style.borderColor = n.pinned ? "#ff3333" : "";
+  }
+
+  function renderAll() {
+    renderTags();
+    renderList();
+    renderEditor();
+  }
+
+  function commitEditor(showMsg) {
+    const n = notes.find(x => x.id === activeId);
+    if (!n) return;
+    n.title = $("noteTitle").value;
+    n.body = $("noteBody").value;
+    n.tags = $("noteTags").value.split(",").map(s => s.trim()).filter(Boolean);
+    n.updated = Date.now();
+    saveNotesStorage();
+    renderTags();
+    renderList();
+    if (showMsg) toast("Uloženo do Cavehouse");
+  }
+
+  function scheduleSave() {
+    $("saveStatus").textContent = "Ukládám...";
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => commitEditor(false), 380);
+  }
+
+  function newNote() {
+    const n = { id: makeId(), title: "", body: "", tags: [], pinned: false, updated: Date.now() };
+    notes.unshift(n);
+    activeId = n.id;
+    activeTag = "vše";
+    switchMode("notes");
+    renderAll();
+    $("noteTitle").focus();
+    saveNotesStorage();
+  }
+
+  // IndexedDB Vault for files, images, links, snippets
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = e => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains(DB_STORE)) {
+          d.createObjectStore(DB_STORE, { keyPath: "id" });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function dbAll() {
+    if (!db) db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, "readonly");
+      const req = tx.objectStore(DB_STORE).getAll();
+      req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.created - a.created));
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function dbPut(item) {
+    if (!db) db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, "readwrite");
+      tx.objectStore(DB_STORE).put(item);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function dbDelete(id) {
+    if (!db) db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, "readwrite");
+      tx.objectStore(DB_STORE).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function dbClear() {
+    if (!db) db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, "readwrite");
+      tx.objectStore(DB_STORE).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function renderVault() {
+    const q = $("searchInput").value.trim().toLowerCase();
+    let items = [];
+    try { items = await dbAll(); } catch (e) { toast("Chyba IndexedDB: " + e.message); return; }
+    const filt = items.filter(it => !q || ((it.name || "") + " " + (it.value || "")).toLowerCase().includes(q));
+    $("vaultStats").textContent = `${items.length} uložených položek`;
+    const grid = $("vaultGrid");
+    grid.innerHTML = "";
+    if (!filt.length) {
+      grid.innerHTML = `<div class="empty" style="grid-column:1/-1;"><h3>Prázdné úložiště</h3>Přetáhni sem soubory, obrázky nebo ulož tajný odkaz výše.</div>`;
+      return;
+    }
+    filt.forEach(it => {
+      const card = document.createElement("div");
+      card.className = "vault-item";
+      if (it.kind === "file" && it.mime && it.mime.startsWith("image/") && it.dataUrl) {
+        const img = document.createElement("img");
+        img.src = it.dataUrl; img.alt = it.name;
+        card.appendChild(img);
+      }
+      const nm = document.createElement("div");
+      nm.className = "vault-name";
+      nm.textContent = (it.kind === "file" ? "📎 " : "🔗 ") + (it.name || "Položka");
+      card.appendChild(nm);
+
+      const val = document.createElement("div");
+      val.className = "vault-val";
+      val.textContent = it.kind === "file"
+        ? `${it.mime || "soubor"} • ${Math.max(1, Math.round((it.size || 0) / 1024))} KB • ${fmtTime(it.created)}`
+        : it.value;
+      card.appendChild(val);
+
+      const acts = document.createElement("div");
+      acts.className = "vault-actions";
+      if (it.kind === "file" && it.dataUrl) {
+        const dl = document.createElement("a");
+        dl.className = "btn btn-sm btn-primary"; dl.textContent = "Stáhnout";
+        dl.href = it.dataUrl; dl.download = it.name || "cavehouse-file";
+        acts.appendChild(dl);
+      } else {
+        const cp = document.createElement("button");
+        cp.className = "btn btn-sm"; cp.textContent = "Kopírovat";
+        cp.onclick = () => { navigator.clipboard.writeText(it.value || ""); toast("Zkopírováno"); };
+        acts.appendChild(cp);
+        if (/^(https?:\/\/|demon:\/\/|devilium:\/\/)/i.test(it.value || "") || /\.onion\b/i.test(it.value || "")) {
+          const op = document.createElement("a");
+          op.className = "btn btn-sm btn-primary"; op.textContent = "Otevřít";
+          const u = /^https?:\/\/|^demon:\/\/|^devilium:\/\//i.test(it.value) ? it.value
+            : (/\.onion\b/i.test(it.value) ? "http://" + it.value : "https://" + it.value);
+          op.href = u;
+          acts.appendChild(op);
+        }
+      }
+      const del = document.createElement("button");
+      del.className = "btn btn-sm btn-danger"; del.textContent = "Smazat";
+      del.onclick = async () => { await dbDelete(it.id); renderVault(); toast("Odstraněno z Cavehouse"); };
+      acts.appendChild(del);
+      card.appendChild(acts);
+      grid.appendChild(card);
+    });
+  }
+
+  function saveFiles(fileList) {
+    [...fileList].forEach(file => {
+      const reader = new FileReader();
+      reader.onload = async () => {
+        await dbPut({
+          id: makeId(), kind: "file", name: file.name,
+          mime: file.type, size: file.size,
+          dataUrl: reader.result, created: Date.now()
+        });
+        renderVault();
+        toast(`Uloženo: ${file.name}`);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function switchMode(m) {
+    mode = m;
+    $("tabNotes").classList.toggle("active", m === "notes");
+    $("tabVault").classList.toggle("active", m === "vault");
+    $("notesPane").classList.toggle("hidden", m !== "notes");
+    $("vaultPane").classList.toggle("hidden", m !== "vault");
+    if (m === "vault") renderVault();
+  }
+
+  // Custom confirm modal
+  function askConfirm(title, desc) {
+    return new Promise(resolve => {
+      $("confirmTitle").textContent = title;
+      $("confirmDesc").textContent = desc;
+      $("confirmOverlay").classList.add("show");
+      const done = v => { $("confirmOverlay").classList.remove("show"); resolve(v); };
+      $("confirmYes").onclick = () => done(true);
+      $("confirmNo").onclick = () => done(false);
+    });
+  }
+
+  function openLockModal(setupMode) {
+    $("lockOverlay").classList.add("show");
+    $("lockPass").value = "";
+    $("lockErr").textContent = "";
+    if (setupMode) {
+      $("lockTitle").textContent = "Zamknout Cavehouse heslem";
+      $("lockDesc").textContent = "Nastav heslo — poznámky se v úložišti zašifrují pomocí AES-GCM. Nech prázdné pro zrušení hesla.";
+      $("lockSubmit").textContent = "Uložit heslo & zamknout";
+      $("lockCancel").classList.remove("hidden");
+    } else {
+      $("lockTitle").textContent = "Cavehouse je zamčený";
+      $("lockDesc").textContent = "Zadej heslo pro odemčení tajných poznámek.";
+      $("lockSubmit").textContent = "Odemknout";
+      $("lockCancel").classList.add("hidden");
+    }
+    setTimeout(() => $("lockPass").focus(), 40);
+
+    $("lockCancel").onclick = () => $("lockOverlay").classList.remove("show");
+    const submit = async () => {
+      const pass = $("lockPass").value;
+      if (setupMode) {
+        if (!pass) {
+          sessionPass = null;
+          localStorage.removeItem(LS_HASH);
+          await saveNotesStorage();
+          $("lockOverlay").classList.remove("show");
+          toast("Zámek zrušen");
+          return;
+        }
+        sessionPass = pass;
+        localStorage.setItem(LS_HASH, await sha256Hex(pass));
+        await saveNotesStorage();
+        $("lockOverlay").classList.remove("show");
+        sessionPass = null;
+        openLockModal(false);
+        toast("Cavehouse zašifrován a zamčen");
+      } else {
+        const expected = localStorage.getItem(LS_HASH);
+        if ((await sha256Hex(pass)) !== expected) {
+          $("lockErr").textContent = "Špatné heslo.";
+          return;
+        }
+        try {
+          notes = await loadNotesEncrypted(pass);
+          sessionPass = pass;
+          $("lockOverlay").classList.remove("show");
+          seedIfEmpty();
+          renderAll();
+          toast("Cavehouse odemčen");
+        } catch (e) {
+          $("lockErr").textContent = "Nepodařilo se dešifrovat trezor.";
+        }
+      }
+    };
+    $("lockSubmit").onclick = submit;
+    $("lockPass").onkeydown = e => { if (e.key === "Enter") submit(); };
+  }
+
+  // Events
+  $("tabNotes").onclick = () => switchMode("notes");
+  $("tabVault").onclick = () => switchMode("vault");
+  $("btnNew").onclick = newNote;
+  $("btnSave").onclick = () => commitEditor(true);
+  $("noteTitle").oninput = scheduleSave;
+  $("noteBody").oninput = scheduleSave;
+  $("noteTags").oninput = scheduleSave;
+  $("searchInput").oninput = () => mode === "notes" ? renderList() : renderVault();
+
+  $("btnPin").onclick = () => {
+    const n = notes.find(x => x.id === activeId);
+    if (!n) return;
+    n.pinned = !n.pinned;
+    saveNotesStorage(); renderAll();
+  };
+
+  $("btnMono").onclick = () => {
+    const on = $("noteBody").classList.toggle("mono");
+    localStorage.setItem(LS_MONO, on ? "1" : "0");
+  };
+  if (localStorage.getItem(LS_MONO) === "1") $("noteBody").classList.add("mono");
+
+  $("btnCopy").onclick = () => {
+    navigator.clipboard.writeText(($("noteTitle").value ? $("noteTitle").value + "\n\n" : "") + $("noteBody").value);
+    toast("Poznámka zkopírována");
+  };
+
+  $("btnDelete").onclick = async () => {
+    if (!activeId) return;
+    if (!(await askConfirm("Smazat poznámku?", "Tahle tajná poznámka zmizí z Cavehouse."))) return;
+    notes = notes.filter(n => n.id !== activeId);
+    activeId = null;
+    seedIfEmpty();
+    await saveNotesStorage();
+    renderAll();
+    toast("Smazáno");
+  };
+
+  $("quickSaveForm").onsubmit = async e => {
+    e.preventDefault();
+    const val = $("qsValue").value.trim();
+    if (!val) return;
+    const nm = $("qsName").value.trim() || val.slice(0, 48);
+    await dbPut({ id: makeId(), kind: "text", name: nm, value: val, created: Date.now() });
+    $("qsName").value = ""; $("qsValue").value = "";
+    renderVault();
+    toast("Uloženo do Cavehouse");
+  };
+
+  const dz = $("dropzone");
+  dz.onclick = () => $("vaultFileInput").click();
+  $("vaultFileInput").onchange = e => { saveFiles(e.target.files); e.target.value = ""; };
+  dz.ondragover = e => { e.preventDefault(); dz.classList.add("drag"); };
+  dz.ondragleave = () => dz.classList.remove("drag");
+  dz.ondrop = e => { e.preventDefault(); dz.classList.remove("drag"); saveFiles(e.dataTransfer.files); };
+
+  $("btnLock").onclick = () => openLockModal(true);
+
+  $("btnExport").onclick = async () => {
+    const vaultItems = await dbAll().catch(() => []);
+    const blob = new Blob([JSON.stringify({ notes, vault: vaultItems, exportedAt: Date.now() }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `cavehouse-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    toast("Export hotový");
+  };
+  $("btnImport").onclick = () => $("importFile").click();
+  $("importFile").onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = async () => {
+      try {
+        const data = JSON.parse(r.result);
+        if (Array.isArray(data.notes)) notes = [...data.notes, ...notes.filter(x => !data.notes.some(y => y.id === x.id))];
+        if (Array.isArray(data.vault)) for (const it of data.vault) await dbPut(it);
+        await saveNotesStorage();
+        renderAll(); renderVault();
+        toast("Import dokončen");
+      } catch { toast("Neplatný JSON soubor"); }
+    };
+    r.readAsText(f);
+    e.target.value = "";
+  };
+
+  $("btnWipe").onclick = async () => {
+    if (!(await askConfirm("Spálit celý Cavehouse?", "Opravdu smazat VŠECHNY tajné poznámky, uložené soubory i zámek?"))) return;
+    notes = []; activeId = null; sessionPass = null;
+    localStorage.removeItem(LS_NOTES); localStorage.removeItem(LS_ENC); localStorage.removeItem(LS_HASH);
+    await dbClear().catch(() => {});
+    seedIfEmpty();
+    renderAll(); renderVault();
+    toast("Cavehouse spálen a resetován");
+  };
+
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); commitEditor(true); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n") { e.preventDefault(); newNote(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "l") { e.preventDefault(); openLockModal(true); }
+  });
+
+  // Rotating quote
+  function refreshQuote() {
+    const [ev, q] = getEventQuote();
+    $("eventBadge").textContent = ev ? `[${ev}]` : "";
+    $("quoteText").textContent = q;
+  }
+  refreshQuote();
+  setInterval(refreshQuote, 9000);
+
+  // Boot
+  if (localStorage.getItem(LS_HASH)) {
+    openLockModal(false);
+  } else {
+    try { notes = JSON.parse(localStorage.getItem(LS_NOTES) || "[]"); } catch { notes = []; }
+    seedIfEmpty();
+    renderAll();
+  }
+})();
+</script>
+</body>
+</html>
