@@ -21,11 +21,14 @@ UninstPage instfiles
 Section "Install Devilium"
   SetOutPath "$INSTDIR"
   File /r "..\..\workspace\src\out\WinRelease\*.*"
+  File "..\LICENSE"
+  File "..\LICENSE.chromium"
+  File "..\THIRD_PARTY_NOTICES.md"
   SetOutPath "$INSTDIR\assets"
   File /r "..\assets\*.*"
-  CreateShortcut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\${EXENAME}" "--user-data-dir=%LOCALAPPDATA%\Devilium --load-extension=$INSTDIR\assets\devilium-neon-theme,$INSTDIR\assets\devilium-guardian --force-dark-mode --no-first-run"
+  CreateShortcut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\${EXENAME}" "--user-data-dir=%LOCALAPPDATA%\Devilium --load-extension=$INSTDIR\assets\devilium-neon-theme,$INSTDIR\assets\devilium-guardian --force-dark-mode --force-webrtc-ip-handling-policy --webrtc-ip-handling-policy=disable_non_proxied_udp --no-first-run"
   CreateDirectory "$SMPROGRAMS\${APPNAME}"
-  CreateShortcut "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\${EXENAME}" "--user-data-dir=%LOCALAPPDATA%\Devilium --load-extension=$INSTDIR\assets\devilium-neon-theme,$INSTDIR\assets\devilium-guardian --force-dark-mode --no-first-run"
+  CreateShortcut "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk" "$INSTDIR\${EXENAME}" "--user-data-dir=%LOCALAPPDATA%\Devilium --load-extension=$INSTDIR\assets\devilium-neon-theme,$INSTDIR\assets\devilium-guardian --force-dark-mode --force-webrtc-ip-handling-policy --webrtc-ip-handling-policy=disable_non_proxied_udp --no-first-run"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 SectionEnd
 

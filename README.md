@@ -23,14 +23,25 @@
 - **Android `arm64` `.apk` / `.aab`**: buildable via `scripts/build_android.sh` (cross-compile from Linux).
 - **Windows `.exe` (Portable & Installer)**: build on Windows with Chromium/Brave `target_os="win"` + MSVC/WinSDK, then package with `packaging/devilium_installer.nsi` (NSIS).
 
-## License & Source Code Availability
-- **Devilium & Brave-core modifications:** [`MPL-2.0`](LICENSE) (upstream `brave/brave-core` `1.104.36` + [`patches/devilium-brave.patch`](patches/devilium-brave.patch)).
-- **Chromium modifications:** [`BSD-3-Clause`](LICENSE.chromium) (upstream `chromium/src` `160.0.8195.60` `c63758ea99` + [`patches/chromium-overrides/`](patches/chromium-overrides/)).
-- **Bundled `uBOLite` extension (in release binaries):** `GPL-3.0` (https://github.com/uBlockOrigin/uBOL-home).
-- Full attribution and trademark/non-affiliation notices: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
-- Corresponding source code for the modifications in released binaries is published directly in this repository's `patches/`, `assets/`, and `scripts/` directories.
+## Known Limitations (`v1.0.0` / `v1.1.0`)
+- **`devil://cavehouse` & `devil://hidden` (formerly `demon://`) local path:** In `v1.0.0` and `v1.1.0` binaries, these two pages still resolve to a local `file:///.../devilium/assets/{cavehouse,hidden}.html` path rather than an internal `chrome-extension://` or WebUI origin. On systems without those files at that path, open `assets/cavehouse.html` or `assets/hidden.html` directly from the installation directory (`/opt/devilium/assets/` in `.deb` / AppImage). Full migration to a portable internal/extension origin is planned for the next release.
+- **`devil://demon` (`devilium-guardian`)** already uses a deterministic bundled extension origin (`obookehabfnifmbgpacebnmbkfnojbin`) and is hidden from `devilium://extensions`.
 
-> **Note:** Devilium is an independent fork and is not affiliated with or endorsed by Brave Software, Inc., Google LLC / The Chromium Project, Mozilla Foundation, or The Tor Project.
+## Credits & Licenses
+Devilium Browser is a fork / derivative build based on:
+- **`brave-core` (`1.104.36`)** — [Mozilla Public License 2.0 (`MPL-2.0`)](LICENSE). All Brave-core text modifications are published in [`patches/devilium-brave.patch`](patches/devilium-brave.patch) per MPL-2.0 Section 3.2.
+- **Chromium (`160.0.8195.60`, `c63758ea99`)** — [BSD-style license (`BSD-3-Clause`)](LICENSE.chromium). Modified upstream files with intact copyright headers are published in [`patches/chromium-overrides/`](patches/chromium-overrides/).
+- **Devilium original code & assets** (`assets/`, `scripts/`, `quotes/`, `packaging/`) — [`MPL-2.0`](LICENSE), Copyright © 2026 Matěj Vaník.
+- **Bundled release-only extension `uBOLite`** (`2026.1228.1533`) — `GPL-3.0` (https://github.com/uBlockOrigin/uBOL-home). Not vendored in this repository; loaded unmodified in binary releases.
+- **Tor** (external recommended dependency, not bundled) — `BSD-3-Clause` (https://www.torproject.org/).
+- Full attribution details: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
+### Trademarks
+Third-party names, logos, and trademarks — including **Brave** (Brave Software, Inc.), **Chrome** / **Chromium** (Google LLC), **Mozilla**, and **Tor** (The Tor Project) — are the property of their respective owners and are **not** owned by Devilium. Devilium is an independent project and is not affiliated with or endorsed by any of those organizations.
+
+### Reproducible Source Build vs. Locally Packaged Binaries
+- **Reproducible source build:** Starts from the pinned upstream versions (`chromium/src` `160.0.8195.60` + `brave/brave-core` `1.104.36`), applies `patches/devilium-brave.patch` and `patches/chromium-overrides/`, runs `scripts/apply_branding.py`, and compiles with the scripts in `scripts/`.
+- **Locally packaged binary releases (`AppImage`, `.deb`, `.apk`/`.aab`, NSIS `.exe`):** Convenience packages built locally from the compiled output directory plus `assets/` and `scripts/` (and, on Linux, unmodified `uBOLite` release assets). They are **not** hermetic/bit-for-bit reproducible builds without matching upstream toolchains, host environment, and signing keys.
 
 ## Repository Layout
 - `assets/` — `cavehouse.html`, `hidden.html`, `devilium-guardian/` (built-in Guardian module), `devilium-neon-theme/`, icon, wallpaper, NTP HTML.

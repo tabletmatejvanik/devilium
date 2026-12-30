@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Devilium bootstrap: sets up depot_tools + brave/brave-browser source tree on NVMe
-DEVILIUM_ROOT="${DEVILIUM_ROOT:-/home/mates/devilium}"
+DEVILIUM_ROOT="${DEVILIUM_ROOT:-$HOME/devilium}"
 WORKSPACE="${DEVILIUM_ROOT}/workspace"
 mkdir -p "${WORKSPACE}"
 

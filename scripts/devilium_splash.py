@@ -14,7 +14,8 @@ from PySide6.QtCore import Qt, QTimer, QRectF
 from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPen, QPixmap, QRadialGradient
 from PySide6.QtWidgets import QApplication, QWidget
 
-ICON_PATH = Path("/home/mates/devilium/assets/devilium_icon_source.png")
+DEVILIUM_ROOT = Path(os.environ.get("DEVILIUM_ROOT", str(Path.home() / "devilium")))
+ICON_PATH = DEVILIUM_ROOT / "assets/devilium_icon_source.png"
 QUOTES = [
     "DIRTY FLASH. DIRTY LIFE.",
     "HAPPY NEW FEAR.",

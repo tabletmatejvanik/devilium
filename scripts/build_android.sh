@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DEVILIUM_ROOT="${DEVILIUM_ROOT:-/home/mates/devilium}"
+DEVILIUM_ROOT="${DEVILIUM_ROOT:-$HOME/devilium}"
 BRAVE_CORE="${DEVILIUM_ROOT}/workspace/src/brave"
 
 export PATH="${DEVILIUM_ROOT}/workspace/node26/bin:${DEVILIUM_ROOT}/workspace/depot_tools:${HOME}/.local/bin:${PATH}"

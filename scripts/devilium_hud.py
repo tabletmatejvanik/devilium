@@ -18,11 +18,12 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
-SRC_OUT = Path("/home/mates/devilium/workspace/src/out")
-SISO_BIN = Path("/home/mates/devilium/workspace/src/brave/vendor/depot_tools/siso")
-ICON_PATH = Path("/home/mates/devilium/assets/devilium_icon_source.png")
-QUOTES_PATH = Path("/home/mates/devilium/quotes/devilium_quotes_150.json")
-DIST_DIR = Path("/home/mates/devilium/dist")
+DEVILIUM_ROOT = Path(os.environ.get("DEVILIUM_ROOT", str(Path.home() / "devilium")))
+SRC_OUT = DEVILIUM_ROOT / "workspace/src/out"
+SISO_BIN = DEVILIUM_ROOT / "workspace/src/brave/vendor/depot_tools/siso"
+ICON_PATH = DEVILIUM_ROOT / "assets/devilium_icon_source.png"
+QUOTES_PATH = DEVILIUM_ROOT / "quotes/devilium_quotes_150.json"
+DIST_DIR = DEVILIUM_ROOT / "dist"
 
 BUILDS = [
     ("LINUX x86_64", SRC_OUT / "Release", "brave"),
