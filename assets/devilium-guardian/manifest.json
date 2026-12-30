@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Devilium Guardian (demon://demon)",
+  "name": "Devilium Guardian (devil://demon)",
   "version": "1.0.0",
   "description": "Hodný démon — hlídá čas na webech a po vypršení limitu kartu spálí plamenometem.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAruGmwEWuC9JhTBHkh884jrRcQYXKUiPwpCnwDEEYvhdm16wk1B8yTMxjOVdUJ6dBoqDXPKdphFJIFApsfC3Y0X8AHA9wqNm/jp5LwpEtC6PTpiTle6rXGzhGWKUg9eQv2XCWJYkYDKRCC5Qyy4n6Byn7LRtN8+jCI8lRoAPQT7t3E5I7F7NiDl12fmSY6ygUC+lRtZG3O/mjibj+ngbDdGeuza4X9Mc3CkC7TpvVmFynGczCfs0pJzdnqTN/p3bbDhLj85wNR2Pa4iguByUEvTTrH7viwwLUkwkPiu2G6haehPaGgMfZorqnqSQ/0qBwt3LXhD/d4aE/NjrSndwIGwIDAQAB",
@@ -18,9 +18,5 @@
       "js": ["flamethrower.js"],
       "run_at": "document_idle"
     }
-  ],
-  "action": {
-    "default_title": "Hodný démon (demon://demon)",
-    "default_icon": "icon.png"
-  }
+  ]
 }

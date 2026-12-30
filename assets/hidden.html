@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>demon://hidden — Stealth Mode</title>
+<title>devil://hidden — Stealth Mode</title>
 <style>
   :root {
     --blk: #000000;
@@ -282,14 +282,14 @@
     </div>
 
     <div class="headline">
-      <h1>DEMON://<span>HIDDEN</span></h1>
+      <h1>DEVIL://<span>HIDDEN</span></h1>
       <p>Stealth address bar • No trace • Darknet ready</p>
     </div>
 
     <form class="omnibox-shell" id="hiddenForm" autocomplete="off">
       <div class="mode-badge" id="modeBadge">SEARCH</div>
       <input class="omni-input" id="omni" type="text" spellcheck="false"
-             placeholder="Zadej web, .onion adresu, demon://cavehouse nebo vyhledávání..." autofocus />
+             placeholder="Zadej web, .onion adresu, devil://cavehouse nebo vyhledávání..." autofocus />
       <button class="go-btn" type="submit">ENTER ↵</button>
     </form>
 
@@ -359,7 +359,7 @@
   function classify(raw) {
     const v = raw.trim();
     if (!v) return "SEARCH";
-    if (/^(demon|devilium|about|chrome|file):\/\//i.test(v)) return "INTERNAL";
+    if (/^(devil|devilium|about|chrome|file):\/\//i.test(v)) return "INTERNAL";
     if (/^https?:\/\/[^/]*\.onion\b/i.test(v) || /^[a-z0-9.-]+\.onion([/?#:]|$)/i.test(v)) return "ONION";
     if (/^https?:\/\//i.test(v)) return "URL";
     if (!/\s/.test(v) && /^[a-z0-9.-]+\.[a-z]{2,}([/?#:]|$)/i.test(v)) return "URL";
@@ -375,8 +375,8 @@
   function resolveUrl(raw) {
     const v = raw.trim();
     const low = v.toLowerCase().replace(/\/+$/, "");
-    if (low === "demon://cavehouse") return "./cavehouse.html";
-    if (low === "demon://hidden") return "./hidden.html";
+    if (low === "devil://cavehouse") return "./cavehouse.html";
+    if (low === "devil://hidden") return "./hidden.html";
     const c = classify(v);
     if (c === "INTERNAL") return v;
     if (c === "ONION") return /^https?:\/\//i.test(v) ? v : "http://" + v;
@@ -390,7 +390,7 @@
     const v = omni.value.trim();
     if (!v) return;
     const low = v.toLowerCase().replace(/\/+$/, "");
-    if (low === "demon://cavehouse") {
+    if (low === "devil://cavehouse") {
       window.open("./cavehouse.html", "_blank");
       return;
     }

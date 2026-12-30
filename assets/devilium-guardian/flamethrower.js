@@ -226,7 +226,7 @@
         <div class="demon" id="demon">${demonSvg()}</div>
         <div class="card-wrap" id="cardWrap">
           <div class="card">
-            <div class="badge">DEMON://DEMON • TIME LIMIT HIT</div>
+            <div class="badge">DEVIL://DEMON • TIME LIMIT HIT</div>
             <h1>KARTA <span>SPÁLENA</span> 🔥</h1>
             <p>Denní limit pro <strong>${domain}</strong> vypršel (${formatMin(usedSec)} / ${formatMin(limitSec)} min).</p>
             <div class="quote">${QUOTES[Math.floor(Math.random() * QUOTES.length)]}</div>

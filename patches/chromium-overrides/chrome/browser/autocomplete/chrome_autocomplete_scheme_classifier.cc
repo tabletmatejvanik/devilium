@@ -82,7 +82,7 @@ ChromeAutocompleteSchemeClassifier::GetInputTypeForScheme(
        base::EqualsCaseInsensitiveASCII(scheme, url::kJavaScriptScheme) ||
        base::EqualsCaseInsensitiveASCII(scheme, url::kDataScheme) ||
        base::EqualsCaseInsensitiveASCII(scheme, "devilium") ||
-       base::EqualsCaseInsensitiveASCII(scheme, "demon"))) {
+       base::EqualsCaseInsensitiveASCII(scheme, "devil"))) {
     return metrics::OmniboxInputType::URL;
   }
 
